@@ -1,0 +1,47 @@
+model Wishlist {
+  id        String   @id @default(uuid())
+  userId    String
+  productId String
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id])
+  product   Product  @relation(fields: [productId], references: [id])
+
+  @@unique([userId, productId])
+  @@map("wishlists")
+}
+
+model Review {
+  id        String   @id @default(uuid())
+  userId    String?
+  productId String
+  name      String   // reviewer name (for guest reviews)
+  rating    Int      // 1-5
+  comment   String?
+  imageUrl  String?  // optional screenshot
+  isVisible Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user      User?    @relation(fields: [userId], references: [id])
+  product   Product  @relation(fields: [productId], references: [id])
+
+  @@map("reviews")
+}
+
+// Site-wide configuration (delivery charges, payment instructions, etc.)
+model SiteSettings {
+  id                  String   @id @default(uuid())
+  deliveryInside      Float    @default(60)
+  deliveryOutside     Float    @default(120)
+  bkashNumber         String?
+  nagadNumber         String?
+  bankDetails         String?
+  heroTitle           String?
+  heroSubtitle        String?
+  heroBannerUrl       String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@map("site_settings")
+}

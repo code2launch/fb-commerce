@@ -1,0 +1,56 @@
+enum OrderStatus {
+  PROCESSED
+  HANDED_OVER
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  BKASH
+  NAGAD
+  BANK
+  COD
+}
+
+model Order {
+  id              String        @id @default(uuid())
+  orderCode       String        @unique // short human-readable ID e.g. ORD-2024-0001
+  userId          String?
+  customerName    String
+  phone           String
+  whatsapp        String?
+  address         String
+  city            String
+  isInsideCity    Boolean       @default(true)
+  deliveryCharge  Float
+  subtotal        Float
+  total           Float
+  paymentMethod   PaymentMethod
+  transactionId   String?
+  status          OrderStatus   @default(PROCESSED)
+  note            String?
+  isDeleted       Boolean       @default(false)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  user            User?         @relation(fields: [userId], references: [id])
+  items           OrderItem[]
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id          String   @id @default(uuid())
+  orderId     String
+  productId   String
+  productName String   // snapshot at time of order
+  price       Float    // snapshot
+  quantity    Int
+  subtotal    Float
+  createdAt   DateTime @default(now())
+
+  order       Order    @relation(fields: [orderId], references: [id])
+  product     Product  @relation(fields: [productId], references: [id])
+
+  @@map("order_items")
+}
